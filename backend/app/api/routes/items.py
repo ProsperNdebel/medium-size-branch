@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from sqlmodel import func, select
 
 from app.api.deps import CurrentUser, SessionDep
-from app.models import Item, ItemCreate, ItemPublic, ItemsPublic, ItemUpdate, Message
+from app.models import Item, ItemBatchCreate, ItemCreate, ItemPublic, ItemsPublic, ItemUpdate, Message
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -17,7 +17,6 @@ def read_items(
     """
     Retrieve items.
     """
-
     if current_user.is_superuser:
         count_statement = select(func.count()).select_from(Item)
         count = session.exec(count_statement).one()
@@ -66,6 +65,31 @@ def create_item(
     session.commit()
     session.refresh(item)
     return item
+
+
+@router.post("/batch", response_model=ItemsPublic)
+def create_items_batch(
+    *, session: SessionDep, current_user: CurrentUser, batch_in: ItemBatchCreate
+) -> Any:
+    """
+    Create multiple items at once.
+    """
+    if not batch_in.items:
+        raise HTTPException(status_code=400, detail="No items provided")
+    
+    created_items = []
+    for item_in in batch_in.items:
+        item = Item.model_validate(item_in, update={"owner_id": current_user.id})
+        session.add(item)
+        created_items.append(item)
+    
+    session.commit()
+    
+    # Refresh all items to get their IDs
+    for item in created_items:
+        session.refresh(item)
+    
+    return ItemsPublic(data=created_items, count=len(created_items))
 
 
 @router.put("/{id}", response_model=ItemPublic)
