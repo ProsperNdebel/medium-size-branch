@@ -92,6 +92,11 @@ class ItemsPublic(SQLModel):
     count: int
 
 
+# Properties to receive on batch item creation
+class ItemBatchCreate(SQLModel):
+    items: list[ItemCreate]
+
+
 # Generic message
 class Message(SQLModel):
     message: str
