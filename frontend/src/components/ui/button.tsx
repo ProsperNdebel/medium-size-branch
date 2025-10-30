@@ -7,12 +7,12 @@ import {
 } from "@chakra-ui/react"
 import * as React from "react"
 
-interface ButtonLoadingProps {
+interface x {
   loading?: boolean
   loadingText?: React.ReactNode
 }
 
-export interface ButtonProps extends ChakraButtonProps, ButtonLoadingProps {}
+export interface ButtonProps extends ChakraButtonProps, x {}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(props, ref) {
