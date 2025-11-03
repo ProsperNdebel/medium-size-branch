@@ -1,0 +1,51 @@
+name: Validate Test Fixtures
+
+on:
+  pull_request:
+    paths:
+      - 'tests/fixtures/**'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate test fixtures exist
+        run: |
+          echo "Checking test fixtures directory..."
+          if [ -d "tests/fixtures" ]; then
+            echo "✓ tests/fixtures directory exists"
+            echo "Files in directory:"
+            ls -la tests/fixtures/
+          else
+            echo "✗ tests/fixtures directory not found"
+            exit 1
+          fi
+
+      - name: Check README exists
+        run: |
+          if [ -f "tests/fixtures/README.md" ]; then
+            echo "✓ README.md exists in tests/fixtures"
+          else
+            echo "✗ README.md not found in tests/fixtures"
+            exit 1
+          fi
+
+      - name: Validate file integrity
+        run: |
+          echo "Validating test fixture files..."
+          for file in tests/fixtures/*.txt; do
+            if [ -f "$file" ]; then
+              echo "Checking $file..."
+              if [ -s "$file" ]; then
+                echo "✓ $file is not empty"
+              else
+                echo "✗ $file is empty"
+                exit 1
+              fi
+            fi
+          done
+          echo "All test fixture files validated successfully"
