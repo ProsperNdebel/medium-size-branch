@@ -1,0 +1,14 @@
+This is a test file for GitHub webhook testing - S1-3
+
+This file was created to test the integration between Jira and GitHub webhooks.
+
+Random content:
+- Testing webhook functionality
+- Ticket: S1-3
+- Date: 2025-11-03
+- Purpose: Verify that changes trigger appropriate webhook events
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+last line
